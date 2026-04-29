@@ -1,0 +1,27 @@
+{
+  "name": "hashmap",
+  "version": "1.0.0",
+  "description": "Creating my first Hash Map for TOP course",
+  "main": "hashmap.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbdulRhmanHS/HashMap.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AbdulRhmanHS/HashMap/issues"
+  },
+  "homepage": "https://github.com/AbdulRhmanHS/HashMap#readme",
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.2",
+    "babel-jest": "^30.3.0",
+    "jest": "^30.3.0"
+  }
+}
