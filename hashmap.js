@@ -1,7 +1,17 @@
+class Node {
+  constructor(key, value) {
+    this.key = key;
+    this.value = value;
+    this.nextNode = null;
+  }
+}
+
 export class HashMap {
   constructor() {
     this.loadFactor = 0.75;
     this.capacity = 16;
+    this.buckets = new Array(this.capacity);
+    this.size = 0;
   }
 
   hash(key) {
@@ -13,5 +23,57 @@ export class HashMap {
     }
 
     return hashCode;
+  }
+
+  set(key, value) {
+    this._insert(key, value);
+
+    // Resizing the hash map
+    let sizeCapacity = this.size / this.capacity;
+    if (sizeCapacity > this.loadFactor) {
+      let oldBuckets = this.buckets;
+
+      this.capacity *= 2;
+      this.buckets = new Array(this.capacity);
+      this.size = 0;
+
+      // Reallocating the old buckets
+      oldBuckets.forEach((bucket) => {
+        if (bucket) {
+          let node = bucket;
+
+          while (node) {
+            this._insert(node.key, node.value);
+            node = node.nextNode;
+          }
+        }
+      });
+    }
+  }
+
+  _insert(key, value) {
+    const index = this.hash(key);
+
+    if (!this.buckets[index]) {
+      this.buckets[index] = new Node(key, value);
+      this.size++;
+    } else {
+      // Dealing with collision
+      let tmp = this.buckets[index];
+      let lastNode = null;
+
+      while (tmp) {
+        if (tmp.key === key) {
+          tmp.value = value;
+          return;
+        }
+
+        lastNode = tmp;
+        tmp = tmp.nextNode;
+      }
+
+      lastNode.nextNode = new Node(key, value);
+      this.size++;
+    }
   }
 }
