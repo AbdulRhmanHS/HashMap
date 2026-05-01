@@ -142,4 +142,32 @@ describe("HashMap", () => {
       expect(hashMap.get("orange")).toBeNull();
     });
   });
+
+  describe("has", () => {
+    let hashSpy;
+
+    beforeEach(() => {
+      hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+      hashMap.set("cucumber", "green");
+    });
+
+    afterEach(() => {
+      hashSpy.mockRestore();
+    });
+
+    test("Returns true if the node is found and not nested", () => {
+      expect(hashMap.get("apple")).toBeTruthy();
+    });
+
+    test("Returns true if the node is found and nested", () => {
+      expect(hashMap.get("banana")).toBeTruthy();
+      expect(hashMap.get("cucumber")).toBeTruthy();
+    });
+
+    test("Returns null if the key is not found", () => {
+      expect(hashMap.get("orange")).toBeFalsy();
+    });
+  });
 });
