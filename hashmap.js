@@ -51,6 +51,23 @@ export class HashMap {
     }
   }
 
+  get(key) {
+    const index = this.hash(key);
+    let tmp = this.buckets[index];
+    let result = null;
+
+    if (tmp) {
+      while (tmp) {
+        if (tmp.key === key) {
+          result = tmp.value;
+        }
+        tmp = tmp.nextNode;
+      }
+    }
+
+    return result;
+  }
+
   _insert(key, value) {
     const index = this.hash(key);
 
