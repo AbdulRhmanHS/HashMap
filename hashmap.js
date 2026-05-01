@@ -56,13 +56,12 @@ export class HashMap {
     let tmp = this.buckets[index];
     let result = null;
 
-    if (tmp) {
-      while (tmp) {
-        if (tmp.key === key) {
-          result = tmp.value;
-        }
-        tmp = tmp.nextNode;
+    while (tmp) {
+      if (tmp.key === key) {
+        result = tmp.value;
+        break;
       }
+      tmp = tmp.nextNode;
     }
 
     return result;
@@ -73,13 +72,34 @@ export class HashMap {
     let tmp = this.buckets[index];
     let result = false;
 
-    if (tmp) {
-      while (tmp) {
-        if (tmp.key === key) {
-          result = true;
-        }
-        tmp = tmp.nextNode;
+    while (tmp) {
+      if (tmp.key === key) {
+        result = true;
+        break;
       }
+      tmp = tmp.nextNode;
+    }
+
+    return result;
+  }
+
+  remove(key) {
+    const index = this.hash(key);
+    let tmp = this.buckets[index];
+    let prev = null;
+    let result = false;
+
+    while (tmp) {
+      if (tmp.key === key) {
+        if (prev === null) this.buckets[index] = tmp.nextNode;
+        else prev.nextNode = tmp.nextNode;
+        result = true;
+        this.size--;
+        break;
+      }
+
+      prev = tmp;
+      tmp = tmp.nextNode;
     }
 
     return result;

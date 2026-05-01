@@ -170,4 +170,133 @@ describe("HashMap", () => {
       expect(hashMap.get("orange")).toBeFalsy();
     });
   });
+
+  describe("remove", () => {
+    test("returns true when removing an existing key", () => {
+      hashMap.set("apple", "red");
+
+      const result = hashMap.remove("apple");
+
+      expect(result).toBeTruthy();
+    });
+
+    test("returns false when key is not in hash map", () => {
+      const result = hashMap.remove("nonexistent");
+
+      expect(result).toBeFalsy();
+    });
+
+    test("removes the entry and key is no longer accessible", () => {
+      hashMap.set("apple", "red");
+
+      hashMap.remove("apple");
+
+      expect(hashMap.get("apple")).toBeNull();
+    });
+
+    test("decrements size when removing an entry", () => {
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      hashMap.remove("apple");
+
+      expect(hashMap.size).toBe(1);
+    });
+
+    test("removes key from collision chain (middle node)", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+      hashMap.set("cherry", "pink");
+
+      const result = hashMap.remove("banana");
+
+      expect(result).toBeTruthy();
+      expect(hashMap.get("banana")).toBeNull();
+      expect(hashMap.get("apple")).toBe("red");
+      expect(hashMap.get("cherry")).toBe("pink");
+
+      hashSpy.mockRestore();
+    });
+
+    test("removes key from collision chain (tail node)", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      const result = hashMap.remove("banana");
+
+      expect(result).toBeTruthy();
+      expect(hashMap.get("banana")).toBeNull();
+      expect(hashMap.get("apple")).toBe("red");
+
+      hashSpy.mockRestore();
+    });
+
+    test("removing non-existent key in collision chain returns false", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      const result = hashMap.remove("cherry");
+
+      expect(result).toBeFalsy();
+
+      hashSpy.mockRestore();
+    });
+
+    test("can re-insert key after removal", () => {
+      hashMap.set("apple", "red");
+      hashMap.remove("apple");
+
+      hashMap.set("apple", "green");
+
+      expect(hashMap.get("apple")).toBe("green");
+      expect(hashMap.size).toBe(1);
+    });
+
+    test("removing head of collision chain preserves other nodes", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+      hashMap.set("cherry", "pink");
+
+      hashMap.remove("apple");
+
+      expect(hashMap.get("apple")).toBeNull();
+      expect(hashMap.has("banana")).toBe(true);
+      expect(hashMap.has("cherry")).toBe(true);
+      expect(hashMap.size).toBe(2);
+
+      hashSpy.mockRestore();
+    });
+
+    test("removing all entries from collision chain empties the bucket", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      hashMap.remove("apple");
+      hashMap.remove("banana");
+
+      hashSpy.mockRestore();
+      expect(hashMap.size).toBe(0);
+      expect(hashMap.has("apple")).toBeFalsy();
+      expect(hashMap.has("banana")).toBeFalsy();
+    });
+
+    test("multiple removals update size correctly", () => {
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+      hashMap.set("c", 3);
+      hashMap.set("d", 4);
+
+      hashMap.remove("b");
+      hashMap.remove("d");
+
+      expect(hashMap.size).toBe(2);
+      expect(hashMap.has("a")).toBe(true);
+      expect(hashMap.has("c")).toBe(true);
+    });
+  });
 });
