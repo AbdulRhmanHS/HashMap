@@ -105,6 +105,28 @@ export class HashMap {
     return result;
   }
 
+  length() {
+    return this.size;
+  }
+
+  clear() {
+    this.buckets = new Array(this.capacity);
+    this.size = 0;
+    console.log("Successfully cleared");
+  }
+
+  keys() {
+    return this._collect((node) => node.key);
+  }
+
+  values() {
+    return this._collect((node) => node.value);
+  }
+
+  entries() {
+    return this._collect((node) => [node.key, node.value]);
+  }
+
   _insert(key, value) {
     const index = this.hash(key);
 
@@ -129,5 +151,20 @@ export class HashMap {
       lastNode.nextNode = new Node(key, value);
       this.size++;
     }
+  }
+
+  _collect(callback) {
+    const result = [];
+
+    for (let i = 0; i < this.capacity; i++) {
+      let tmp = this.buckets[i];
+
+      while (tmp) {
+        result.push(callback(tmp));
+        tmp = tmp.nextNode;
+      }
+    }
+
+    return result;
   }
 }

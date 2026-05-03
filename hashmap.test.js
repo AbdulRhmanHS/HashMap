@@ -299,4 +299,199 @@ describe("HashMap", () => {
       expect(hashMap.has("c")).toBe(true);
     });
   });
+
+  describe("length", () => {
+    test("returns 0 for empty hash map", () => {
+      expect(hashMap.length()).toBe(0);
+    });
+
+    test("returns number of stored keys", () => {
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+
+      expect(hashMap.length()).toBe(2);
+    });
+
+    test("returns correct length after removing keys", () => {
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+      hashMap.remove("a");
+
+      expect(hashMap.length()).toBe(1);
+    });
+
+    test("returns correct length with collision keys", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      expect(hashMap.length()).toBe(2);
+
+      hashSpy.mockRestore();
+    });
+  });
+
+  describe("clear", () => {
+    test("removes all entries from hash map", () => {
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+
+      hashMap.clear();
+
+      expect(hashMap.get("a")).toBeNull();
+      expect(hashMap.get("b")).toBeNull();
+    });
+
+    test("resets size to 0", () => {
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+
+      hashMap.clear();
+
+      expect(hashMap.length()).toBe(0);
+    });
+
+    test("allows adding new entries after clear", () => {
+      hashMap.set("a", 1);
+      hashMap.clear();
+      hashMap.set("b", 2);
+
+      expect(hashMap.length()).toBe(1);
+      expect(hashMap.get("b")).toBe(2);
+    });
+
+    test("works on empty hash map", () => {
+      expect(() => hashMap.clear()).not.toThrow();
+      expect(hashMap.length()).toBe(0);
+    });
+  });
+
+  describe("keys", () => {
+    test("returns empty array for empty hash map", () => {
+      expect(hashMap.keys()).toEqual([]);
+    });
+
+    test("returns array with all keys", () => {
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      const keys = hashMap.keys();
+
+      expect(keys).toContain("apple");
+      expect(keys).toContain("banana");
+      expect(keys).toHaveLength(2);
+    });
+
+    test("returns keys from collision chains", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+      hashMap.set("c", 3);
+
+      const keys = hashMap.keys();
+
+      expect(keys).toContain("a");
+      expect(keys).toContain("b");
+      expect(keys).toContain("c");
+      expect(keys).toHaveLength(3);
+
+      hashSpy.mockRestore();
+    });
+
+    test("returns updated keys after removal", () => {
+      hashMap.set("x", 1);
+      hashMap.set("y", 2);
+      hashMap.remove("x");
+
+      expect(hashMap.keys()).toEqual(["y"]);
+    });
+  });
+
+  describe("values", () => {
+    test("returns empty array for empty hash map", () => {
+      expect(hashMap.values()).toEqual([]);
+    });
+
+    test("returns array with all values", () => {
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      const values = hashMap.values();
+
+      expect(values).toContain("red");
+      expect(values).toContain("yellow");
+      expect(values).toHaveLength(2);
+    });
+
+    test("returns values from collision chains", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("a", 10);
+      hashMap.set("b", 20);
+      hashMap.set("c", 30);
+
+      const values = hashMap.values();
+
+      expect(values).toContain(10);
+      expect(values).toContain(20);
+      expect(values).toContain(30);
+      expect(values).toHaveLength(3);
+
+      hashSpy.mockRestore();
+    });
+
+    test("returns updated values after update", () => {
+      hashMap.set("key", "old");
+      hashMap.set("key", "new");
+
+      expect(hashMap.values()).toEqual(["new"]);
+    });
+  });
+
+  describe("entries", () => {
+    test("returns empty array for empty hash map", () => {
+      expect(hashMap.entries()).toEqual([]);
+    });
+
+    test("returns array of key-value pairs", () => {
+      hashMap.set("apple", "red");
+      hashMap.set("banana", "yellow");
+
+      const entries = hashMap.entries();
+
+      expect(entries).toContainEqual(["apple", "red"]);
+      expect(entries).toContainEqual(["banana", "yellow"]);
+      expect(entries).toHaveLength(2);
+    });
+
+    test("returns entries from collision chains", () => {
+      const hashSpy = jest.spyOn(hashMap, "hash").mockReturnValue(5);
+      hashMap.set("a", 1);
+      hashMap.set("b", 2);
+
+      const entries = hashMap.entries();
+
+      expect(entries).toContainEqual(["a", 1]);
+      expect(entries).toContainEqual(["b", 2]);
+      expect(entries).toHaveLength(2);
+
+      hashSpy.mockRestore();
+    });
+
+    test("returns updated entries after removal", () => {
+      hashMap.set("x", 1);
+      hashMap.set("y", 2);
+      hashMap.remove("x");
+
+      expect(hashMap.entries()).toEqual([["y", 2]]);
+    });
+
+    test("each entry is a pair with key at index 0 and value at index 1", () => {
+      hashMap.set("key", "value");
+
+      const entries = hashMap.entries();
+
+      expect(entries[0][0]).toBe("key");
+      expect(entries[0][1]).toBe("value");
+    });
+  });
 });
